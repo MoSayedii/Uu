@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>اختبار القدرات العقلية 3 - معلم مساعد</title>
+<style>
+  :root{
+    --ink:#1f2430;
+    --paper:#faf7f0;
+    --line:#c9c2b2;
+    --accent:#8a2e2e;
+    --accent2:#c9a24b;
+    --ok:#2e7d4f;
+    --bad:#a3372f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Tahoma","Segoe UI",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    padding-bottom:60px;
+  }
+  header{
+    background:var(--ink);
+    color:var(--paper);
+    padding:22px 18px;
+    text-align:center;
+    border-bottom:6px solid var(--accent2);
+  }
+  header h1{margin:0 0 6px;font-size:22px;}
+  header p{margin:0;font-size:13px;opacity:.8;}
+  .meta{
+    max-width:760px;margin:16px auto;padding:12px 16px;
+    background:#fff;border:1px solid var(--line);border-radius:6px;
+    font-size:13px;line-height:1.9;
+  }
+  .timer-bar{
+    max-width:760px;margin:10px auto 0;padding:0 16px;
+    display:flex;justify-content:flex-end;
+  }
+  .timer{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;border:1.5px solid var(--accent);
+    color:var(--accent);font-weight:bold;font-size:15px;
+    padding:6px 16px;border-radius:20px;
+  }
+  .timer.warn{
+    border-color:var(--bad);color:var(--bad);
+    animation:pulse 1s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(163,55,47,.4);}
+    70%{box-shadow:0 0 0 8px rgba(163,55,47,0);}
+    100%{box-shadow:0 0 0 0 rgba(163,55,47,0);}
+  }
+  .progress-wrap{
+    max-width:760px;margin:0 auto;padding:0 16px;
+  }
+  .progress-bar{
+    height:8px;background:#eee3ce;border-radius:5px;overflow:hidden;
+    margin-top:6px;
+  }
+  .progress-fill{
+    height:100%;background:var(--accent2);width:10%;transition:.3s;
+  }
+  .progress-label{font-size:12px;color:#666;margin-top:4px;}
+
+  .qwrap{
+    max-width:820px;margin:22px auto;background:#fff;
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  }
+  .qhead{
+    display:flex;align-items:center;gap:10px;
+    background:#f1ede2;padding:10px 16px;border-bottom:1px solid var(--line);
+  }
+  .qnum{
+    background:var(--accent);color:#fff;font-weight:bold;
+    width:28px;height:28px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .qtitle{font-size:14px;font-weight:bold;}
+  .row{
+    display:flex;flex-direction:row-reverse;
+    gap:10px;padding:16px;overflow-x:auto;
+    align-items:center;
+  }
+  .cell{
+    flex:0 0 auto;
+    width:96px;height:96px;
+    border:1.5px solid var(--ink);border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;
+  }
+  .cell.q{
+    border-color:var(--accent);
+    color:var(--accent);font-size:34px;font-weight:bold;
+  }
+  .divider{
+    flex:0 0 auto;width:2px;height:70px;background:var(--line);
+    margin:0 4px;
+  }
+  .optrow{
+    display:flex;flex-direction:row-reverse;
+    gap:16px;padding:0 16px 18px;overflow-x:auto;
+  }
+  .optcard{
+    flex:0 0 auto;text-align:center;cursor:pointer;
+  }
+  .optcard .cell{transition:.15s;}
+  .optcard input{display:none;}
+  .optcard input:checked + .cell{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(138,46,46,.18);
+    background:#fdf3f2;
+  }
+  .optlabel{
+    margin-top:6px;font-size:13px;font-weight:bold;color:#555;
+  }
+  .cell.correct{border-color:var(--ok)!important;box-shadow:0 0 0 3px rgba(46,125,79,.2);background:#eefaf1!important;}
+  .cell.wrong{border-color:var(--bad)!important;box-shadow:0 0 0 3px rgba(163,55,47,.2);background:#fdeeea!important;}
+  svg{width:70px;height:70px;}
+
+  .action-bar{
+    padding:14px 16px 18px;
+    border-top:1px dashed var(--line);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;
+  }
+  button{
+    font-family:inherit;
+    border:none;border-radius:6px;padding:10px 22px;
+    font-size:14px;font-weight:bold;cursor:pointer;
+  }
+  .btn-check{background:var(--accent);color:#fff;}
+  .btn-check:hover{background:#6f2222;}
+  .btn-check:disabled{background:#c9b9b9;cursor:not-allowed;}
+  .btn-explain{background:#fff;color:var(--ink);border:1.5px solid var(--accent2);}
+  .btn-explain:hover{background:#fbf3de;}
+  .btn-next{background:var(--ink);color:#fff;display:none;}
+  .btn-next:hover{background:#333a4a;}
+
+  .feedback{
+    padding:0 16px 4px;font-size:14px;font-weight:bold;display:none;
+  }
+  .feedback.ok{color:var(--ok);}
+  .feedback.bad{color:var(--bad);}
+
+  .explain-box{
+    display:none;
+    margin:0 16px 16px;padding:12px 14px;
+    background:#f6f2e6;border-right:4px solid var(--accent2);
+    border-radius:4px;font-size:13.5px;line-height:1.9;
+  }
+
+  #finalScreen{
+    display:none;max-width:760px;margin:30px auto;padding:26px;
+    background:#fff;border:1px solid var(--line);border-radius:8px;
+    text-align:center;
+  }
+  #finalScreen h2{margin-top:0;}
+  #finalScore{font-size:40px;font-weight:bold;color:var(--accent);margin:10px 0;}
+  #retryBtn{margin-top:14px;background:var(--accent);color:#fff;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>اختبار القدرات العقلية (IQ) - النموذج الثالث</h1>
+  <p>محاكاة لاختبار الجهاز المركزي للتنظيم والإدارة — تخصص معلم مساعد (جميع التخصصات)</p>
+</header>
+
+<div class="meta">
+  <b>تعليمات:</b> أمام كل سؤال متسلسلة من الأشكال تتبع نمطًا معينًا، وبعدها علامة استفهام (؟) تمثل الشكل الناقص.
+  اختر الإجابة، ثم اضغط "تحقق من الإجابة"، ويمكنك الضغط على "شرح السؤال" لمعرفة سبب الحل، ثم اضغط "التالي" للانتقال للسؤال التالي. مدة الاختبار كاملة 5 دقائق.
+</div>
+
+<div class="timer-bar">
+  <div class="timer" id="timerDisplay">⏱ 05:00</div>
+</div>
+<div class="progress-wrap">
+  <div class="progress-label" id="progressLabel">السؤال 1 من 10</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div id="quizHost"></div>
+
+<div id="finalScreen">
+  <h2>نتيجة الاختبار</h2>
+  <div id="finalScore">0 / 10</div>
+  <div id="finalMsg"></div>
+  <button id="retryBtn">إعادة الاختبار</button>
+</div>
+
+<script>
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs){
+  const el = document.createElementNS(SVGNS, tag);
+  for(const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+function baseSvg(){ return svgEl("svg", {viewBox:"0 0 100 100"}); }
+
+/* 1) Elbow-shaped bent line, rotated by deg, with a marker (circle/square) at the tip */
+function renderElbow(deg, marker){
+  const s = baseSvg();
+  const g = svgEl("g",{transform:`rotate(${deg} 50 50)`});
+  g.appendChild(svgEl("polyline",{points:"25,80 40,45 75,25", fill:"none", stroke:"#1f2430","stroke-width":3}));
+  g.appendChild(svgEl("line",{x1:36,y1:57,x2:44,y2:52,stroke:"#1f2430","stroke-width":2})); // tick mark
+  if(marker === "circle"){
+    g.appendChild(svgEl("circle",{cx:75,cy:25,r:7,fill:"#fff",stroke:"#1f2430","stroke-width":2.5}));
+  } else {
+    g.appendChild(svgEl("rect",{x:69,y:19,width:12,height:12,fill:"#fff",stroke:"#1f2430","stroke-width":2.5}));
+  }
+  s.appendChild(g);
+  return s;
+}
+
+/* 2) Circle split into 4 quadrants; some shaded gray; one quadrant has a small marker */
+function renderQuadrantMarker(shadedIdx, markerQuadrant, markerType){
+  const s = baseSvg();
+  const cx=50, cy=50, r=38;
+  s.appendChild(svgEl("circle",{cx,cy,r,fill:"#fff",stroke:"#1f2430","stroke-width":2.5}));
+  s.appendChild(svgEl("line",{x1:cx-r,y1:cy,x2:cx+r,y2:cy,stroke:"#1f2430","stroke-width":1.5}));
+  s.appendChild(svgEl("line",{x1:cx,y1:cy-r,x2:cx,y2:cy+r,stroke:"#1f2430","stroke-width":1.5}));
+  const paths = [
+    `M${cx},${cy} L${cx},${cy-r} A${r},${r} 0 0 1 ${cx+r},${cy} Z`, // 0 top-right
+    `M${cx},${cy} L${cx+r},${cy} A${r},${r} 0 0 1 ${cx},${cy+r} Z`, // 1 bottom-right
+    `M${cx},${cy} L${cx},${cy+r} A${r},${r} 0 0 1 ${cx-r},${cy} Z`, // 2 bottom-left
+    `M${cx},${cy} L${cx-r},${cy} A${r},${r} 0 0 1 ${cx},${cy-r} Z`  // 3 top-left
+  ];
+  shadedIdx.forEach(i=> s.appendChild(svgEl("path",{d:paths[i],fill:"#8a8f99"})) );
+  const centers = [[cx+16,cy-16],[cx+16,cy+16],[cx-16,cy+16],[cx-16,cy-16]];
+  const mc = centers[markerQuadrant];
+  if(markerType==="square"){
+    s.appendChild(svgEl("rect",{x:mc[0]-5,y:mc[1]-5,width:10,height:10,fill:"#1f2430"}));
+  } else {
+    s.appendChild(svgEl("circle",{cx:mc[0],cy:mc[1],r:5,fill:"#1f2430"}));
+  }
+  return s;
+}
+
+/* 3) 2x2 grid with diagonal X in each cell; a marker in one specific cell, cycling positions 0..3 */
+function renderGridMarker(pos, markerType){
+  const s = baseSvg();
+  const x0=10,y0=10,size=80,half=40;
+  const cells = [[x0,y0],[x0+half,y0],[x0,y0+half],[x0+half,y0+half]];
+  cells.forEach(c=>{
+    s.appendChild(svgEl("rect",{x:c[0],y:c[1],width:half,height:half,fill:"none",stroke:"#1f2430","stroke-width":1.5}));
+    s.appendChild(svgEl("line",{x1:c[0],y1:c[1],x2:c[0]+half,y2:c[1]+half,stroke:"#1f2430","stroke-width":1}));
+    s.appendChild(svgEl("line",{x1:c[0]+half,y1:c[1],x2:c[0],y2:c[1]+half,stroke:"#1f2430","stroke-width":1}));
+  });
+  const mc = cells[pos];
+  const cx = mc[0]+half/2, cy = mc[1]+half/2;
+  if(markerType==="square"){
+    s.appendChild(svgEl("rect",{x:cx-6,y:cy-6,width:12,height:12,fill:"#1f2430"}));
+  } else {
+    s.appendChild(svgEl("circle",{cx,cy,r:6,fill:"#1f2430"}));
+  }
+  return s;
+}
+
+/* 4) Seesaw: beam with a triangle pivot; rotated by tiltDeg; rectangle + filled circle at the two ends */
+function renderSeesaw(tiltDeg){
+  const s = baseSvg();
+  const cx=50, cy=55;
+  // pivot triangle
+  s.appendChild(svgEl("polygon",{points:`${cx-10},${cy+18} ${cx+10},${cy+18} ${cx},${cy}`, fill:"none", stroke:"#1f2430","stroke-width":2}));
+  const g = svgEl("g",{transform:`rotate(${tiltDeg} ${cx} ${cy})`});
+  g.appendChild(svgEl("line",{x1:cx-38,y1:cy,x2:cx+38,y2:cy,stroke:"#1f2430","stroke-width":2.5}));
+  g.appendChild(svgEl("rect",{x:cx-38,y:cy-16,width:16,height:14,fill:"none",stroke:"#1f2430","stroke-width":2}));
+  g.appendChild(svgEl("circle",{cx:cx+34,cy:cy-2,r:8,fill:"#1f2430"}));
+  s.appendChild(g);
+  return s;
+}
+
+/* 5) Small 2x2 arrangement of triangles (up/down), representing one matrix cell */
+function renderTriCell(pattern){
+  // pattern: array of 4 'u'/'d' for [topLeft, topRight, bottomLeft, bottomRight]
+  const s = baseSvg();
+  const positions = [[28,30],[68,30],[28,68],[68,68]];
+  const size = 16;
+  pattern.forEach((dir, i)=>{
+    const [cx,cy] = positions[i];
+    let pts;
+    if(dir==='u'){
+      pts = `${cx},${cy-size} ${cx-size},${cy+size} ${cx+size},${cy+size}`;
+    } else {
+      pts = `${cx},${cy+size} ${cx-size},${cy-size} ${cx+size},${cy-size}`;
+    }
+    s.appendChild(svgEl("polygon",{points:pts, fill:"none", stroke:"#1f2430","stroke-width":2}));
+  });
+  return s;
+}
+
+/* 6) Hourglass (bowtie) or diamond outline with a small arrow overlay pointing in arrowDeg */
+function renderDiamondArrow(shapeType, arrowDeg){
+  const s = baseSvg();
+  const cx=50, cy=50;
+  if(shapeType==="hourglass"){
+    s.appendChild(svgEl("polygon",{points:`${cx-32},${cy-28} ${cx+32},${cy-28} ${cx},${cy} `, fill:"none", stroke:"#1f2430","stroke-width":2.5}));
+    s.appendChild(svgEl("polygon",{points:`${cx-32},${cy+28} ${cx+32},${cy+28} ${cx},${cy} `, fill:"none", stroke:"#1f2430","stroke-width":2.5}));
+  } else {
+    s.appendChild(svgEl("polygon",{points:`${cx},${cy-28} ${cx+32},${cy} ${cx},${cy+28} ${cx-32},${cy}`, fill:"none", stroke:"#1f2430","stroke-width":2.5}));
+  }
+  s.appendChild(svgEl("line",{x1:cx-30,y1:cy,x2:cx+30,y2:cy,stroke:"#1f2430","stroke-width":1.5}));
+  const g = svgEl("g",{transform:`rotate(${arrowDeg} ${cx} ${cy})`});
+  g.appendChild(svgEl("line",{x1:cx-14,y1:cy,x2:cx+14,y2:cy,stroke:"#1f2430","stroke-width":2.5}));
+  g.appendChild(svgEl("polygon",{points:`${cx+14},${cy} ${cx+6},${cy-5} ${cx+6},${cy+5}`, fill:"#1f2430"}));
+  s.appendChild(g);
+  return s;
+}
+
+/* 7) Ring made of `count` short arrow-arcs placed evenly around a circle (0..4) */
+function renderArrowRing(count){
+  const s = baseSvg();
+  const cx=50, cy=50, r=32;
+  if(count===0){
+    s.appendChild(svgEl("circle",{cx,cy,r,fill:"none",stroke:"#1f2430","stroke-width":2.5}));
+    return s;
+  }
+  for(let i=0;i<count;i++){
+    const a0 = (i*360/count)*Math.PI/180;
+    const a1 = a0 + (300/count)*Math.PI/180;
+    const x0 = cx+r*Math.cos(a0), y0 = cy+r*Math.sin(a0);
+    const x1 = cx+r*Math.cos(a1), y1 = cy+r*Math.sin(a1);
+    const largeArc = 0;
+    const d = `M${x0},${y0} A${r},${r} 0 ${largeArc} 1 ${x1},${y1}`;
+    s.appendChild(svgEl("path",{d, fill:"none", stroke:"#1f2430","stroke-width":2.5}));
+    // arrowhead at end
+    const ah = a1 + 0.35;
+    const hx = cx+r*Math.cos(ah), hy = cy+r*Math.sin(ah);
+    s.appendChild(svgEl("line",{x1:x1,y1:y1,x2:hx,y2:hy,stroke:"#1f2430","stroke-width":2.5}));
+  }
+  return s;
+}
+
+/* 8) Square with a small notch (extra bump) on one side, position 0..3 cycling clockwise */
+function renderNotchSquare(pos){
+  const s = baseSvg();
+  const x0=20,y0=20,size=60;
+  const mid = x0+size/2;
+  let path;
+  const bump = 12;
+  if(pos===0){ // bump on top edge
+    path = `M${x0},${y0} L${mid-bump},${y0} L${mid-bump},${y0-bump} L${mid+bump},${y0-bump} L${mid+bump},${y0} L${x0+size},${y0} L${x0+size},${y0+size} L${x0},${y0+size} Z`;
+  } else if(pos===1){ // bump on right edge
+    const midY = y0+size/2;
+    path = `M${x0},${y0} L${x0+size},${y0} L${x0+size},${midY-bump} L${x0+size+bump},${midY-bump} L${x0+size+bump},${midY+bump} L${x0+size},${midY+bump} L${x0+size},${y0+size} L${x0},${y0+size} Z`;
+  } else if(pos===2){ // bump on bottom edge
+    path = `M${x0},${y0} L${x0+size},${y0} L${x0+size},${y0+size} L${mid+bump},${y0+size} L${mid+bump},${y0+size+bump} L${mid-bump},${y0+size+bump} L${mid-bump},${y0+size} L${x0},${y0+size} Z`;
+  } else { // bump on left edge
+    const midY = y0+size/2;
+    path = `M${x0},${y0} L${x0+size},${y0} L${x0+size},${y0+size} L${x0},${y0+size} L${x0},${midY+bump} L${x0-bump},${midY+bump} L${x0-bump},${midY-bump} L${x0},${midY-bump} Z`;
+  }
+  s.appendChild(svgEl("path",{d:path, fill:"none", stroke:"#1f2430","stroke-width":2.5}));
+  return s;
+}
+
+/* 9) "Moon face": top crescent + bottom crescent, one of them shaded black; two dots between */
+function renderMoonFace(topShaded){
+  const s = baseSvg();
+  const cx=50, cyTop=38, cyBot=62, r=26;
+  // top crescent (arc)
+  const topPath = `M${cx-r},${cyTop+6} A${r},${r} 0 0 1 ${cx+r},${cyTop+6}`;
+  s.appendChild(svgEl("path",{d:topPath, fill: topShaded? "#1f2430":"none", stroke:"#1f2430","stroke-width":2}));
+  // bottom crescent
+  const botPath = `M${cx-r},${cyBot-6} A${r},${r} 0 0 0 ${cx+r},${cyBot-6}`;
+  s.appendChild(svgEl("path",{d:botPath, fill: !topShaded? "#1f2430":"none", stroke:"#1f2430","stroke-width":2}));
+  // two dots
+  s.appendChild(svgEl("circle",{cx:cx-14,cy:50,r:4,fill:"#1f2430"}));
+  s.appendChild(svgEl("circle",{cx:cx+14,cy:50,r:4,fill:"none",stroke:"#1f2430","stroke-width":2}));
+  return s;
+}
+
+/* 10) Three bars of fixed relative heights; the tallest bar's position shifts left/mid/right */
+function renderBarsShift(tallPos){
+  const s = baseSvg();
+  const heights = [22,34,46]; // short, medium, tall
+  const order = [0,1,2];
+  // arrange so the tall bar sits at tallPos (0,1,2), others fill remaining slots in fixed relative order
+  const remaining = [22,34];
+  const slots = [null,null,null];
+  slots[tallPos] = 46;
+  let ri=0;
+  for(let i=0;i<3;i++){
+    if(slots[i]===null){ slots[i] = remaining[ri]; ri++; }
+  }
+  const baseY = 80, x0=22, w=16, gap=14;
+  slots.forEach((h,i)=>{
+    const x = x0 + i*(w+gap);
+    s.appendChild(svgEl("rect",{x, y:baseY-h, width:w, height:h, fill:"#1f2430"}));
+  });
+  return s;
+}
+
+const questions = [
+  {
+    title:"سؤال 1: أي شكل يطابق نفس البناء بغض النظر عن اتجاه الدوران؟",
+    seq:[ ()=>renderElbow(0,"circle"), ()=>renderElbow(45,"circle"), ()=>renderElbow(90,"circle") ],
+    correct: ()=>renderElbow(135,"circle"),
+    distractors: [ ()=>renderElbow(135,"square"), ()=>renderElbow(45,"circle") ],
+    explain:"الشكل نفسه (خط منكسر بعلامة تجزئة ونهايته دائرة فارغة) يدور بزاوية ثابتة 45 درجة في كل خطوة دون تغيير في نوع العلامة الطرفية، فالإجابة الصحيحة هي نفس الشكل بعد دوران 135 درجة مع بقاء العلامة دائرة."
+  },
+  {
+    title:"سؤال 2: لاحظ الربع المظلل وموضع العلامة، أكمل التسلسل",
+    seq:[ ()=>renderQuadrantMarker([1],0,"square"), ()=>renderQuadrantMarker([1,2],1,"square"), ()=>renderQuadrantMarker([1,2,3],2,"square") ],
+    correct: ()=>renderQuadrantMarker([0,1,2,3],3,"square"),
+    distractors: [ ()=>renderQuadrantMarker([1,2],3,"square"), ()=>renderQuadrantMarker([0,1,2,3],0,"circle") ],
+    explain:"عدد الأرباع المظللة يزيد ربعًا واحدًا كل خطوة، والعلامة المربعة تنتقل إلى الربع التالي في نفس اتجاه الدوران، فالخطوة التالية تكون الدائرة مظللة بالكامل والمربع في الربع الرابع."
+  },
+  {
+    title:"سؤال 3: العلامة تدور بين خانات الشبكة، أكمل التسلسل",
+    seq:[ ()=>renderGridMarker(0,"square"), ()=>renderGridMarker(1,"square"), ()=>renderGridMarker(3,"square") ],
+    correct: ()=>renderGridMarker(2,"square"),
+    distractors: [ ()=>renderGridMarker(0,"square"), ()=>renderGridMarker(1,"circle") ],
+    explain:"العلامة المربعة تنتقل عبر خانات الشبكة الأربع في اتجاه عقارب الساعة (أعلى يسار ← أعلى يمين ← أسفل يمين ← أسفل يسار)، فبعد الخانتين 0 و1 و3، الخانة التالية منطقيًا هي 2 (أسفل اليسار)."
+  },
+  {
+    title:"سؤال 4: الميزان يميل تدريجيًا، أكمل تسلسل زاوية الميل",
+    seq:[ ()=>renderSeesaw(0), ()=>renderSeesaw(10), ()=>renderSeesaw(20) ],
+    correct: ()=>renderSeesaw(30),
+    distractors: [ ()=>renderSeesaw(10), ()=>renderSeesaw(-10) ],
+    explain:"زاوية ميل الميزان تزيد بمقدار ثابت 10 درجات في نفس الاتجاه مع كل خطوة (0، 10، 20)، فالخطوة التالية تكون الزاوية 30 درجة."
+  },
+  {
+    title:"سؤال 5: لاحظ اتجاهات المثلثات الأربعة داخل كل مربع، أكمل التسلسل",
+    seq:[ ()=>renderTriCell(['u','u','u','u']), ()=>renderTriCell(['u','u','u','d']), ()=>renderTriCell(['u','u','d','d']) ],
+    correct: ()=>renderTriCell(['u','d','d','d']),
+    distractors: [ ()=>renderTriCell(['d','d','d','d']), ()=>renderTriCell(['u','u','d','d']) ],
+    explain:"عدد المثلثات المقلوبة لأسفل (d) يزيد بمقدار واحد في كل خطوة بدءًا من اليمين، فبعد صفر ثم واحد ثم اثنين، الخطوة التالية تحتوي على ثلاثة مثلثات مقلوبة ومثلث واحد لأعلى فقط."
+  },
+  {
+    title:"سؤال 6: السهم الداخلي يدور، والشكل الخارجي يتبادل بين الساعة الرملية والمعين، أكمل التسلسل",
+    seq:[ ()=>renderDiamondArrow("hourglass",0), ()=>renderDiamondArrow("diamond",90), ()=>renderDiamondArrow("hourglass",180) ],
+    correct: ()=>renderDiamondArrow("diamond",270),
+    distractors: [ ()=>renderDiamondArrow("hourglass",270), ()=>renderDiamondArrow("diamond",90) ],
+    explain:"الشكل الخارجي يتبادل بين الساعة الرملية والمعين في كل خطوة، والسهم الداخلي يدور 90 درجة في نفس اتجاه عقارب الساعة كل مرة، فالخطوة التالية هي معين بسهم مدور 270 درجة."
+  },
+  {
+    title:"سؤال 7: عدد الأسهم حول الحلقة يزيد، أكمل التسلسل",
+    seq:[ ()=>renderArrowRing(1), ()=>renderArrowRing(2), ()=>renderArrowRing(3) ],
+    correct: ()=>renderArrowRing(4),
+    distractors: [ ()=>renderArrowRing(2), ()=>renderArrowRing(0) ],
+    explain:"عدد الأقواس السهمية حول الحلقة يزيد بمقدار واحد في كل خطوة (1 ثم 2 ثم 3)، فالخطوة التالية منطقيًا تحتوي على 4 أسهم حول الحلقة."
+  },
+  {
+    title:"سؤال 8: النتوء الصغير يدور حول أضلاع المربع، أكمل التسلسل",
+    seq:[ ()=>renderNotchSquare(0), ()=>renderNotchSquare(1), ()=>renderNotchSquare(2) ],
+    correct: ()=>renderNotchSquare(3),
+    distractors: [ ()=>renderNotchSquare(0), ()=>renderNotchSquare(1) ],
+    explain:"النتوء الصغير الخارج من ضلع المربع ينتقل إلى الضلع التالي في اتجاه عقارب الساعة كل خطوة (أعلى ← يمين ← أسفل)، فالخطوة التالية يكون النتوء على الضلع الأيسر."
+  },
+  {
+    title:"سؤال 9: الهلال العلوي والسفلي يتبادلان التظليل، أكمل التسلسل",
+    seq:[ ()=>renderMoonFace(true), ()=>renderMoonFace(false), ()=>renderMoonFace(true) ],
+    correct: ()=>renderMoonFace(false),
+    distractors: [ ()=>renderMoonFace(true), ()=>renderMoonFace(false) ],
+    explain:"التظليل يتبادل بين الهلال العلوي والهلال السفلي في كل خطوة بالتناوب، فبعد (مظلل، غير مظلل، مظلل) تكون الخطوة التالية بالهلال السفلي هو المظلل."
+  },
+  {
+    title:"سؤال 10: أطول عمود ينتقل بين المواضع الثلاثة، أكمل التسلسل",
+    seq:[ ()=>renderBarsShift(2), ()=>renderBarsShift(1), ()=>renderBarsShift(0) ],
+    correct: ()=>renderBarsShift(2),
+    distractors: [ ()=>renderBarsShift(1), ()=>renderBarsShift(0) ],
+    explain:"موضع أطول عمود ينتقل من اليمين إلى الوسط إلى اليسار، ثم تتكرر الدورة من جديد، فبعد (يمين، وسط، يسار) تعود الدورة لتكون الخطوة التالية أطول عمود في اليمين مرة أخرى."
+  }
+];
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const quizHost = document.getElementById("quizHost");
+const progressLabel = document.getElementById("progressLabel");
+const progressFill = document.getElementById("progressFill");
+const finalScreen = document.getElementById("finalScreen");
+const finalScore = document.getElementById("finalScore");
+const finalMsg = document.getElementById("finalMsg");
+
+const TOTAL_SECONDS = 5 * 60;
+let secondsLeft = TOTAL_SECONDS;
+let timerInterval = null;
+const timerDisplay = document.getElementById("timerDisplay");
+
+function formatTime(s){
+  const m = Math.floor(s/60).toString().padStart(2,"0");
+  const sec = (s%60).toString().padStart(2,"0");
+  return `⏱ ${m}:${sec}`;
+}
+function startTimer(){
+  clearInterval(timerInterval);
+  secondsLeft = TOTAL_SECONDS;
+  timerDisplay.textContent = formatTime(secondsLeft);
+  timerDisplay.classList.remove("warn");
+  timerInterval = setInterval(()=>{
+    secondsLeft--;
+    if(secondsLeft <= 0){
+      secondsLeft = 0;
+      timerDisplay.textContent = formatTime(secondsLeft);
+      clearInterval(timerInterval);
+      forceEndTest();
+      return;
+    }
+    timerDisplay.textContent = formatTime(secondsLeft);
+    if(secondsLeft <= 30){
+      timerDisplay.classList.add("warn");
+    }
+  }, 1000);
+}
+function forceEndTest(){
+  const checkBtn = document.getElementById("checkBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  if(checkBtn) checkBtn.disabled = true;
+  if(nextBtn) nextBtn.style.display = "none";
+  document.querySelectorAll('input[name="qcurrent"]').forEach(inp=> inp.disabled = true);
+  showFinal(true);
+}
+
+function renderQuestion(qi){
+  answered = false;
+  const q = questions[qi];
+  quizHost.innerHTML = "";
+
+  progressLabel.textContent = `السؤال ${qi+1} من ${questions.length}`;
+  progressFill.style.width = `${((qi)/questions.length)*100}%`;
+
+  const wrap = document.createElement("div");
+  wrap.className = "qwrap";
+
+  const head = document.createElement("div");
+  head.className = "qhead";
+  head.innerHTML = `<div class="qnum">${qi+1}</div><div class="qtitle">${q.title}</div>`;
+  wrap.appendChild(head);
+
+  const row = document.createElement("div");
+  row.className = "row";
+  q.seq.forEach(fn=>{
+    const c = document.createElement("div");
+    c.className = "cell";
+    c.appendChild(fn());
+    row.appendChild(c);
+  });
+  const div = document.createElement("div");
+  div.className="divider";
+  row.appendChild(div);
+  const qcell = document.createElement("div");
+  qcell.className = "cell q";
+  qcell.textContent = "؟";
+  row.appendChild(qcell);
+  wrap.appendChild(row);
+
+  const opts = shuffle([
+    {fn:q.correct, correct:true},
+    {fn:q.distractors[0], correct:false},
+    {fn:q.distractors[1], correct:false}
+  ]);
+
+  const optRow = document.createElement("div");
+  optRow.className = "optrow";
+  const arabicNums = ["1","2","3"];
+  opts.forEach((o,oi)=>{
+    const label = document.createElement("label");
+    label.className = "optcard";
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "qcurrent";
+    input.value = oi;
+    if(o.correct) input.dataset.correct = "true";
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.appendChild(o.fn());
+    const lab = document.createElement("div");
+    lab.className = "optlabel";
+    lab.textContent = arabicNums[oi];
+    label.appendChild(input);
+    label.appendChild(cell);
+    label.appendChild(lab);
+    optRow.appendChild(label);
+  });
+  wrap.appendChild(optRow);
+
+  const feedback = document.createElement("div");
+  feedback.className = "feedback";
+  feedback.id = "feedback";
+  wrap.appendChild(feedback);
+
+  const explainBox = document.createElement("div");
+  explainBox.className = "explain-box";
+  explainBox.id = "explainBox";
+  explainBox.textContent = q.explain;
+  wrap.appendChild(explainBox);
+
+  const actionBar = document.createElement("div");
+  actionBar.className = "action-bar";
+
+  const checkBtn = document.createElement("button");
+  checkBtn.className = "btn-check";
+  checkBtn.id = "checkBtn";
+  checkBtn.textContent = "تحقق من الإجابة";
+
+  const explainBtn = document.createElement("button");
+  explainBtn.className = "btn-explain";
+  explainBtn.id = "explainBtn";
+  explainBtn.textContent = "شرح السؤال";
+
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "btn-next";
+  nextBtn.id = "nextBtn";
+  nextBtn.textContent = (qi === questions.length-1) ? "عرض النتيجة النهائية" : "التالي ←";
+
+  actionBar.appendChild(explainBtn);
+  actionBar.appendChild(checkBtn);
+  actionBar.appendChild(nextBtn);
+  wrap.appendChild(actionBar);
+
+  quizHost.appendChild(wrap);
+
+  checkBtn.addEventListener("click", ()=>{
+    const selected = document.querySelector('input[name="qcurrent"]:checked');
+    if(!selected){
+      feedback.style.display = "block";
+      feedback.className = "feedback bad";
+      feedback.textContent = "من فضلك اختر إجابة أولاً.";
+      return;
+    }
+    if(answered) return;
+    answered = true;
+
+    document.querySelectorAll('input[name="qcurrent"]').forEach(inp=>{
+      const cell = inp.parentElement.querySelector(".cell");
+      if(inp.dataset.correct === "true"){
+        cell.classList.add("correct");
+      } else if(inp.checked){
+        cell.classList.add("wrong");
+      }
+    });
+
+    const isCorrect = selected.dataset.correct === "true";
+    if(isCorrect) score++;
+    feedback.style.display = "block";
+    feedback.className = "feedback " + (isCorrect ? "ok" : "bad");
+    feedback.textContent = isCorrect ? "إجابة صحيحة!" : "إجابة غير صحيحة.";
+
+    checkBtn.disabled = true;
+    nextBtn.style.display = "inline-block";
+  });
+
+  explainBtn.addEventListener("click", ()=>{
+    explainBox.style.display = explainBox.style.display === "block" ? "none" : "block";
+  });
+
+  nextBtn.addEventListener("click", ()=>{
+    if(qi === questions.length-1){
+      showFinal(false);
+    } else {
+      current++;
+      renderQuestion(current);
+    }
+  });
+}
+
+function showFinal(timedOut){
+  clearInterval(timerInterval);
+  progressFill.style.width = "100%";
+  progressLabel.textContent = `السؤال ${questions.length} من ${questions.length}`;
+  quizHost.innerHTML = "";
+  finalScreen.style.display = "block";
+  finalScore.textContent = `${score} / ${questions.length}`;
+  const pct = Math.round((score/questions.length)*100);
+  let msg = "";
+  if(timedOut){
+    msg = "انتهى الوقت المحدد للاختبار (5 دقائق). ";
+  }
+  if(pct >= 80) msg += "أداء ممتاز! مستوى قوي في اختبارات القدرات المنطقية.";
+  else if(pct >= 50) msg += "أداء جيد، تحتاج لمزيد من التدريب على أنماط التسلسل البصري.";
+  else msg += "ننصح بمراجعة أساسيات اختبارات القدرات والتدرب أكثر على التسلسلات البصرية.";
+  finalMsg.textContent = msg;
+  finalScreen.scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("retryBtn").addEventListener("click", ()=>{
+  current = 0;
+  score = 0;
+  finalScreen.style.display = "none";
+  renderQuestion(current);
+  startTimer();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+renderQuestion(current);
+startTimer();
+</script>
+
+</body>
+</html>
